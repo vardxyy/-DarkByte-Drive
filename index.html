@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkByte Wardrive</title>
+    <style>
+        :root {
+            --bg-main: #070b0d;
+            --card-bg: #0e1518;
+            --teal: #18e6b8;
+            --teal-dim: rgba(24, 230, 184, 0.16);
+            --cyan: #25c2ff;
+            --border: rgba(255, 255, 255, 0.09);
+            --muted: #8a9ba3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            gap: 12px;
+        }
+
+        /* Top Header */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 4px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .wifi-badge {
+            color: var(--teal);
+            font-size: 1.35rem;
+            font-weight: bold;
+        }
+
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+        }
+
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: var(--cyan);
+            font-size: 1.1rem;
+        }
+
+        .gear-btn {
+            background: none;
+            border: none;
+            color: #cfd8dc;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        /* Stats Row */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 6px;
+            text-align: center;
+        }
+
+        .stat-item {
+            border-right: 1px solid var(--border);
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-num {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.2;
+        }
+
+        .stat-num.cyan {
+            color: var(--cyan);
+        }
+
+        .stat-label {
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-top: 3px;
+            letter-spacing: 0.6px;
+        }
+
+        /* Active AP Banner */
+        .ap-banner {
+            background: var(--teal);
+            color: #061310;
+            border-radius: 6px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-weight: 700;
+            box-shadow: 0 0 18px rgba(24, 230, 184, 0.25);
+            cursor: pointer;
+        }
+
+        .ap-count {
+            font-size: 1.6rem;
+        }
+
+        .ap-text {
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Tabs Bar */
+        .tabs-row {
+            display: grid;
+            grid-template-columns: 44px repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: #cfd8dc;
+            padding: 10px 4px;
+            border-radius: 5px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 0.7px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--teal);
+            color: #05120f;
+            border-color: var(--teal);
+        }
+
+        /* Main Panel */
+        .panel-box {
+            flex: 1;
+            min-height: 330px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .view-section {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex: 1;
+        }
+
+        .view-section.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #radarCanvas {
+            width: 100%;
+            max-width: 340px;
+            height: 340px;
+        }
+
+        .list-view {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .node-card {
+            background: #080d10;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--teal);
+            border-radius: 5px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .node-sub {
+            color: var(--muted);
+            font-size: 0.72rem;
+            margin-top: 2px;
+        }
+
+        .signal-pill {
+            color: var(--teal);
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .locator-box {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .coord-tag {
+            background: #080d10;
+            border: 1px solid rgba(24, 230, 184, 0.3);
+            padding: 10px 14px;
+            border-radius: 6px;
+            color: var(--teal);
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .pulse-btn {
+            margin-top: 6px;
+            background: var(--teal-dim);
+            border: 1px solid var(--teal);
+            color: var(--teal);
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-header">
+        <div class="brand-wrap">
+            <span class="wifi-badge">≋</span>
+            <span class="brand-title">DarkByte Drive</span>
+        </div>
+        <div class="header-icons">
+            <span>📡</span>
+            <button class="gear-btn" onclick="pingSignal()" title="Pulse Scan">⚙</button>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-num" id="newWifiCount">1</div>
+            <div class="stat-label">NEW WIFI</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num" id="totalWifiCount">3</div>
+            <div class="stat-label">TOTAL WIFI</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num cyan" id="btCount">2</div>
+            <div class="stat-label">BT</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num" id="cellCount">1</div>
+            <div class="stat-label">CELL</div>
+        </div>
+    </div>
+
+    <div class="ap-banner" onclick="pingSignal()">
+        <span>📱</span>
+        <span class="ap-count" id="apBannerCount">3</span>
+        <span class="ap-text">APs</span>
+    </div>
+
+    <div class="tabs-row">
+        <button class="tab-btn" onclick="pingSignal()">⚙</button>
+        <button class="tab-btn active" data-tab="radar" onclick="switchTab('radar', this)">RADAR</button>
+        <button class="tab-btn" data-tab="device" onclick="switchTab('device', this)">DEVICE</button>
+        <button class="tab-btn" data-tab="locator" onclick="switchTab('locator', this)">LOCATOR</button>
+        <button class="tab-btn" data-tab="map" onclick="switchTab('map', this)">MAP</button>
+    </div>
+
+    <div class="panel-box">
+        <!-- RADAR VIEW -->
+        <div class="view-section active" id="view-radar">
+            <canvas id="radarCanvas" width="340" height="340"></canvas>
+        </div>
+
+        <!-- DEVICE VIEW -->
+        <div class="view-section" id="view-device">
+            <div class="list-view" id="deviceList"></div>
+        </div>
+
+        <!-- LOCATOR VIEW -->
+        <div class="view-section" id="view-locator">
+            <div class="locator-box">
+                <div style="color: var(--teal); font-weight: 700;">SIGNAL VECTOR LOCK</div>
+                <div class="coord-tag" id="coordDisplay">LAT 25.2800° N | LON 83.1200° E</div>
+                <div style="color: var(--muted); font-size: 0.8rem;">Strongest Node: DB_NODE_01 (-46 dBm)</div>
+                <button class="pulse-btn" onclick="updateCoords()">REFRESH VECTOR</button>
+            </div>
+        </div>
+
+        <!-- MAP VIEW -->
+        <div class="view-section" id="view-map">
+            <div class="locator-box">
+                <div style="color: var(--cyan); font-weight: 700;">SECTOR GRID OVERLAY</div>
+                <div class="coord-tag">GRID SECTOR: DB-07 // ACTIVE NODES: 6</div>
+                <div style="color: var(--muted); font-size: 0.8rem;">Tap RADAR tab for live sweep visualization</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const nodes = [
+            { name: "DarkByte_5G", mac: "A4:9B:2C:19:01", rssi: "-46 dBm", angle: 0.7, dist: 0.36, type: "WIFI" },
+            { name: "CyberRelay_AP", mac: "D8:11:7E:44:8B", rssi: "-64 dBm", angle: 2.3, dist: 0.62, type: "WIFI" },
+            { name: "BT_Audio_X9", mac: "5C:33:9A:02:F1", rssi: "-58 dBm", angle: 4.1, dist: 0.48, type: "BT" }
+        ];
+
+        const deviceList = document.getElementById('deviceList');
+        nodes.forEach(n => {
+            const card = document.createElement('div');
+            card.className = 'node-card';
+            card.innerHTML = `
+                <div>
+                    <div style="font-weight:700;">${n.name}</div>
+                    <div class="node-sub">${n.type} • ${n.mac}</div>
+                </div>
+                <div class="signal-pill">${n.rssi}</div>
+            `;
+            deviceList.appendChild(card);
+        });
+
+        function switchTab(tabName, btnEl) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + tabName).classList.add('active');
+        }
+
+        function pingSignal() {
+            const newEl = document.getElementById('newWifiCount');
+            const totalEl = document.getElementById('totalWifiCount');
+            const bannerEl = document.getElementById('apBannerCount');
+
+            let nVal = parseInt(newEl.innerText) + 1;
+            let tVal = parseInt(totalEl.innerText) + 1;
+
+            newEl.innerText = nVal;
+            totalEl.innerText = tVal;
+            bannerEl.innerText = tVal;
+
+            nodes.push({
+                name: `Node_${Math.floor(100 + Math.random() * 899)}`,
+                mac: `F0:2A:6E:${Math.floor(10 + Math.random() * 89)}:4C`,
+                rssi: `-${Math.floor(42 + Math.random() * 38)} dBm`,
+                angle: Math.random() * Math.PI * 2,
+                dist: 0.25 + Math.random() * 0.6,
+                type: "WIFI"
+            });
+        }
+
+        function updateCoords() {
+            const lat = (25.25 + Math.random() * 0.1).toFixed(4);
+            const lon = (83.10 + Math.random() * 0.1).toFixed(4);
+            document.getElementById('coordDisplay').innerText = `LAT ${lat}° N | LON ${lon}° E`;
+        }
+
+        // Radar Canvas Loop
+        const canvas = document.getElementById('radarCanvas');
+        const ctx = canvas.getContext('2d');
+        let sweepAngle = 0;
+
+        function drawRadar() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxR = Math.min(cx, cy) - 12;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Concentric Rings
+            [0.35, 0.68, 1].forEach(ratio => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, maxR * ratio, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+            });
+
+            // Crosshairs
+            ctx.beginPath();
+            ctx.moveTo(cx - maxR, cy);
+            ctx.lineTo(cx + maxR, cy);
+            ctx.moveTo(cx, cy - maxR);
+            ctx.lineTo(cx, cy + maxR);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.stroke();
+
+            // Sweep Beam
+            const grad = ctx.createConicGradient(sweepAngle - 0.65, cx, cy);
+            grad.addColorStop(0, 'rgba(24, 230, 184, 0)');
+            grad.addColorStop(0.85, 'rgba(24, 230, 184, 0.26)');
+            grad.addColorStop(1, 'rgba(24, 230, 184, 0.55)');
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, maxR, sweepAngle - 0.65, sweepAngle);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Sweeping Leading Line
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(sweepAngle) * maxR, cy + Math.sin(sweepAngle) * maxR);
+            ctx.strokeStyle = '#18e6b8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Detected Nodes
+            nodes.forEach(n => {
+                const nx = cx + Math.cos(n.angle) * (maxR * n.dist);
+                const ny = cy + Math.sin(n.angle) * (maxR * n.dist);
+
+                ctx.beginPath();
+                ctx.arc(nx, ny, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#18e6b8';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(nx, ny, 11, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(24, 230, 184, 0.35)';
+                ctx.stroke();
+            });
+
+            // Center Dot
+            ctx.beginPath();
+            ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#18e6b8';
+            ctx.fill();
+
+            sweepAngle = (sweepAngle + 0.025) % (Math.PI * 2);
+            requestAnimationFrame(drawRadar);
+        }
+
+        drawRadar();
+    </script>
+</body>
+</html>
